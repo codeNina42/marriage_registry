@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>বাংলাদেশ বিবাহ সনদ (কাজী অফিস) — Marriage Certificate Maker</title>
+<style>
+  :root{
+    --paper:#fffdf4; --ink:#1a1a1a; --muted:#5b5b5b; --accent:#0c7b5f; --border:#0c7b5f; --gold:#c7a955;
+    --ui:#0f1526; --ui2:#121a2b; --chrome:#182338; --brd:#1b2336; --card:#0f1524; --inkui:#eef3ff;
+    --bn:"Noto Serif Bengali","SolaimanLipi","Nikosh","Kalpurush","Bangla MN","Bangla Sangam MN",serif;
+    --latin: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(1400px 700px at 70% -10%, #1b2746 0%, #101628 45%, #0b0f18 90%);color:var(--inkui);font:14px/1.55 var(--latin)}
+
+  .app{max-width:1260px;margin:14px auto;padding:14px;display:grid;grid-template-columns:360px 1fr;gap:14px}
+
+  /* Topbar */
+  .top{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,#1b2746,#121a2b);border:1px solid var(--brd);border-radius:14px}
+  .brand{font-weight:800;letter-spacing:.3px}
+  .brand b{color:#8fd6ff}
+  .sp{flex:1}
+  .btn{display:inline-grid;place-items:center;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--brd);background:linear-gradient(180deg,#121a2a,#0f1522);color:#eef3ff;cursor:pointer}
+  .btn:hover{filter:brightness(1.06)}
+  .sel{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--brd);background:#0f1526;color:#eef3ff}
+
+  /* Left form */
+  .panel{background:linear-gradient(180deg,#0f1522,#0e1420);border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+  .panel .head{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--brd)}
+  .form{padding:10px;max-height:calc(100vh - 220px);overflow:auto}
+  .grp{border:1px solid var(--brd);border-radius:12px;padding:10px;margin:0 0 10px;background:#10182a}
+  .grp h4{margin:0 0 8px;color:#cfe1ff;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .full{grid-column:1/-1}
+  label{display:grid;gap:6px}
+  input,select,textarea{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--brd);background:#0f1526;color:#eef3ff}
+  textarea{height:72px;padding:8px;resize:vertical}
+  .help{color:#9fb0c8;font-size:12px}
+
+  /* Right certificate preview */
+  .certWrap{background:#0e1320;border:1px solid var(--brd);border-radius:14px;padding:12px;overflow:auto}
+  .cert{width:900px;min-height:1273px;margin:0 auto;background:var(--paper);color:var(--ink);border:12px double var(--border);position:relative}
+
+  /* ornamental border */
+  .cert:before{content:"";position:absolute;inset:14px;border:2px solid var(--gold);border-radius:4px;pointer-events:none}
+  .cert:after{content:"";position:absolute;inset:26px;border:4px double var(--border);border-radius:4px;pointer-events:none}
+
+  .pad{padding:32px 40px;font-family:var(--bn)}
+  .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:6px}
+  .gov{font-weight:800;text-align:center}
+  .gov .en{font-family:var(--latin);font-size:12px;color:#444}
+  .badge{width:82px;height:82px;border:3px solid var(--border);border-radius:50%;display:grid;place-items:center;color:var(--border);font-weight:800}
+  .title{margin:6px 0 2px;text-align:center;font:800 28px/1.2 var(--bn);color:#0d5f4a}
+  .subtitle{text-align:center;color:#333;margin-bottom:18px}
+
+  .metaRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+  .field{border:1px solid #d7d1b3;border-radius:8px;padding:8px;background:#fffdfa}
+  .field .lab{font:700 12px/1 var(--latin);color:#666;margin-bottom:4px}
+  .field .val{font:700 16px/1.4 var(--bn)}
+
+  .photos{display:grid;grid-template-columns:120px 1fr 120px;gap:10px;margin:10px 0}
+  .ph{width:120px;height:150px;border:2px dashed #b9b08f;border-radius:6px;background:#fffdfa;display:grid;place-items:center;font:12px var(--latin);color:#777;overflow:hidden}
+  .ph img{width:100%;height:100%;object-fit:cover}
+
+  .section{margin:14px 0 6px;font:800 18px/1.2 var(--bn);color:#0d5f4a}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+  .signs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .sign{border-top:2px dotted #8d876a;margin-top:46px;padding-top:6px;text-align:center;font:700 14px/1.2 var(--bn);color:#333}
+
+  /* Stamps */
+  .stamp{position:absolute;right:40px;top:120px;width:160px;height:160px;border:3px solid #1f5fb1;border-radius:50%;display:grid;place-items:center;color:#1f5fb1;opacity:.85;transform:rotate(-12deg);}
+  .stamp .t1{font:900 12px var(--latin);letter-spacing:.12em}
+  .stamp .t2{font:900 10px var(--latin);}
+  .rstamp{position:absolute;left:40px;top:120px;width:120px;height:160px;border:2px solid #8d2c2c;border-radius:6px;color:#8d2c2c;display:grid;place-items:center;transform:rotate(8deg)}
+
+  /* Print */
+  @media print{
+    body{background:white}
+    .app{display:block}
+    .top,.panel{display:none}
+    .cert{border-width:12px}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="brand">বাংলাদেশ <b>বিবাহ সনদ</b> — Kazi Office Style</div>
+      <div class="sp"></div>
+      <button class="btn" id="load">📂 Load</button>
+      <button class="btn" id="save">💾 Save</button>
+      <button class="btn" id="saveTxt">💾 Save .txt</button>
+      <button class="btn" id="print">🖨️ Print</button>
+      <button class="btn" id="addStamp">🔵 Seal</button>
+      <button class="btn" id="addRev">🟥 Revenue Stamp</button>
+      <select id="lang" class="sel"><option value="bn">বাংলা</option><option value="en">English</option><option value="bn-en" selected>বাংলা+English</option></select>
+      <input id="file" type="file" accept="application/json" hidden>
+    </div>
+
+    <!-- Left panel: data entry -->
+    <aside class="panel">
+      <div class="head"><strong>কাজীর তথ্য / Kazi Details</strong></div>
+      <div class="form" id="form">
+        <div class="grp">
+          <h4>Registration</h4>
+          <div class="row">
+            <label class="full">Kazi Office Name <input id="kaziOffice" placeholder="মোহাম্মদপুর কাজী অফিস"/></label>
+            <label>License No. <input id="kaziLicense" placeholder="১২৩৪"/></label>
+            <label>Register No. <input id="regNo" placeholder="২০২5/০১২৩"/></label>
+            <label>Date (AD) <input id="regDate" type="date"/></label>
+            <label>Date (Hijri) <input id="regDateH" placeholder="১৪৪৭ হি."/></label>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4>Groom (বর)</h4>
+          <div class="row">
+            <label class="full">Full Name <input id="gName" placeholder="বরের নাম"/></label>
+            <label>Father <input id="gFather" placeholder="বাবার নাম"/></label>
+            <label>Mother <input id="gMother" placeholder="মায়ের নাম"/></label>
+            <label>Date of Birth <input id="gDob" type="date"/></label>
+            <label>NID/ID <input id="gNid"/></label>
+            <label>Religion <input id="gRel" value="ইসলাম"/></label>
+            <label class="full">Address <input id="gAddr" placeholder="বর্তমান/স্থায়ী ঠিকানা"/></label>
+            <label class="full">Photo <input id="gPhoto" type="file" accept="image/*"></label>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4>Bride (কনে)</h4>
+          <div class="row">
+            <label class="full">Full Name <input id="bName" placeholder="কনের নাম"/></label>
+            <label>Father <input id="bFather" placeholder="বাবার নাম"/></label>
+            <label>Mother <input id="bMother" placeholder="মায়ের নাম"/></label>
+            <label>Date of Birth <input id="bDob" type="date"/></label>
+            <label>NID/ID <input id="bNid"/></label>
+            <label>Religion <input id="bRel" value="ইসলাম"/></label>
+            <label class="full">Address <input id="bAddr" placeholder="বর্তমান/স্থায়ী ঠিকানা"/></label>
+            <label class="full">Photo <input id="bPhoto" type="file" accept="image/*"></label>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4>Marriage Details (নিকাহ)</h4>
+          <div class="row">
+            <label>Mahr / দেনমোহর <input id="mahr" placeholder="টাকা (সংখ্যা)"/></label>
+            <label>Mahr (in words) <input id="mahrWords" placeholder="টাকা (কথায়)"/></label>
+            <label>Prompt/Deferred <select id="mahrType"><option>Prompt</option><option>Deferred</option><option>Mixed</option></select></label>
+            <label>Place of Nikah <input id="place" placeholder="উত্তরা, ঢাকা"/></label>
+            <label>Wali/Guardian <input id="wali" placeholder="ওয়ালী/অভিভাবক"/></label>
+            <label>Witness 1 <input id="wit1" placeholder="নাম, ঠিকানা, NID"/></label>
+            <label>Witness 2 <input id="wit2" placeholder="নাম, ঠিকানা, NID"/></label>
+            <label>Conditions (if any) <input id="conds" placeholder="শর্তাবলী"/></label>
+            <label class="full">Remarks <textarea id="remarks" placeholder="অন্যান্য মন্তব্য"></textarea></label>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h4>Actions</h4>
+          <div class="row">
+            <button class="btn" id="apply">↻ Apply to Certificate</button>
+            <button class="btn" id="clear">🗑️ Clear</button>
+          </div>
+          <p class="help">Straight talk: This is a **printer-ready template** inspired by Kazi-office style. Legal validity depends on actual registration and signatures per Bangladesh law.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Certificate preview -->
+    <section class="certWrap">
+      <div class="cert" id="cert">
+        <div class="pad">
+          <div class="header">
+            <div class="badge">৳</div>
+            <div class="gov">
+              <div>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
+              <div class="en">Government of the People's Republic of Bangladesh</div>
+            </div>
+            <div class="badge">☪</div>
+          </div>
+          <div class="title">বিবাহ নিবন্ধন সনদ / Marriage Registration Certificate</div>
+          <div class="subtitle" id="subtitle">Kazi Office: <span id="c_kaziOffice">—</span> • License: <span id="c_kaziLicense">—</span></div>
+
+          <div class="metaRow">
+            <div class="field"><div class="lab">Register No.</div><div class="val" id="c_regNo">—</div></div>
+            <div class="field"><div class="lab">Date (AD)</div><div class="val" id="c_regDate">—</div></div>
+            <div class="field"><div class="lab">Date (Hijri)</div><div class="val" id="c_regDateH">—</div></div>
+          </div>
+
+          <div class="photos">
+            <div class="ph" id="ph_b">Bride Photo</div>
+            <div></div>
+            <div class="ph" id="ph_g">Groom Photo</div>
+          </div>
+
+          <div class="section">বর (Groom)</div>
+          <div class="grid2">
+            <div class="field"><div class="lab">Name</div><div class="val" id="c_gName">—</div></div>
+            <div class="field"><div class="lab">Father / Mother</div><div class="val" id="c_gPar">—</div></div>
+            <div class="field"><div class="lab">Date of Birth</div><div class="val" id="c_gDob">—</div></div>
+            <div class="field"><div class="lab">NID</div><div class="val" id="c_gNid">—</div></div>
+            <div class="field full"><div class="lab">Address</div><div class="val" id="c_gAddr">—</div></div>
+          </div>
+
+          <div class="section">কনে (Bride)</div>
+          <div class="grid2">
+            <div class="field"><div class="lab">Name</div><div class="val" id="c_bName">—</div></div>
+            <div class="field"><div class="lab">Father / Mother</div><div class="val" id="c_bPar">—</div></div>
+            <div class="field"><div class="lab">Date of Birth</div><div class="val" id="c_bDob">—</div></div>
+            <div class="field"><div class="lab">NID</div><div class="val" id="c_bNid">—</div></div>
+            <div class="field full"><div class="lab">Address</div><div class="val" id="c_bAddr">—</div></div>
+          </div>
+
+          <div class="section">বিবাহের বিবরণ (Nikah Details)</div>
+          <div class="grid3">
+            <div class="field"><div class="lab">Mahr / দেনমোহর</div><div class="val" id="c_mahr">—</div></div>
+            <div class="field"><div class="lab">In Words</div><div class="val" id="c_mahrWords">—</div></div>
+            <div class="field"><div class="lab">Type</div><div class="val" id="c_mahrType">—</div></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><div class="lab">Place of Nikah</div><div class="val" id="c_place">—</div></div>
+            <div class="field"><div class="lab">Wali/Guardian</div><div class="val" id="c_wali">—</div></div>
+            <div class="field"><div class="lab">Witness 1</div><div class="val" id="c_wit1">—</div></div>
+            <div class="field"><div class="lab">Witness 2</div><div class="val" id="c_wit2">—</div></div>
+            <div class="field full"><div class="lab">Conditions</div><div class="val" id="c_conds">—</div></div>
+            <div class="field full"><div class="lab">Remarks</div><div class="val" id="c_remarks">—</div></div>
+          </div>
+
+          <div class="signs">
+            <div class="sign">বরের স্বাক্ষর / Groom's Signature</div>
+            <div class="sign">কনের স্বাক্ষর / Bride's Signature</div>
+            <div class="sign">কাজীর স্বাক্ষর ও সীল / Kazi's Signature & Seal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+(function(){
+  const $ = s=>document.querySelector(s);
+  const cert = $('#cert');
+  const phB = $('#ph_b');
+  const phG = $('#ph_g');
+
+  // Map inputs to preview fields
+  const map = {
+    kaziOffice:'c_kaziOffice', kaziLicense:'c_kaziLicense', regNo:'c_regNo', regDate:'c_regDate', regDateH:'c_regDateH',
+    gName:'c_gName', gFather:null, gMother:null, gDob:'c_gDob', gNid:'c_gNid', gAddr:'c_gAddr',
+    bName:'c_bName', bFather:null, bMother:null, bDob:'c_bDob', bNid:'c_bNid', bAddr:'c_bAddr',
+    mahr:'c_mahr', mahrWords:'c_mahrWords', mahrType:'c_mahrType', place:'c_place', wali:'c_wali', wit1:'c_wit1', wit2:'c_wit2', conds:'c_conds', remarks:'c_remarks'
+  };
+
+  function apply(){
+    Object.entries(map).forEach(([src,id])=>{ if(!id) return; const v = $('#'+src).value || '—'; $('#'+id).textContent = v; });
+    // Parent names comp
+    $('#c_gPar').textContent = [$('#gFather').value||'—', $('#gMother').value||'—'].join(' / ');
+    $('#c_bPar').textContent = [$('#bFather').value||'—', $('#bMother').value||'—'].join(' / ');
+  }
+  $('#apply').onclick=apply;
+
+  // Photo loaders
+  $('#bPhoto').addEventListener('change', async (e)=>{
+    const f = e.target.files?.[0]; if(!f) return; const url = URL.createObjectURL(f); phB.innerHTML = `<img src="${url}" alt="Bride"/>`; });
+  $('#gPhoto').addEventListener('change', async (e)=>{
+    const f = e.target.files?.[0]; if(!f) return; const url = URL.createObjectURL(f); phG.innerHTML = `<img src="${url}" alt="Groom"/>`; });
+
+  // Stamps
+  $('#addStamp').onclick=()=>{
+    const st = document.createElement('div'); st.className='stamp'; st.innerHTML = `<div class="t1">KAZI OFFICE</div><div class="t2">REGISTERED</div>`; cert.appendChild(st);
+  };
+  $('#addRev').onclick=()=>{
+    const rs = document.createElement('div'); rs.className='rstamp'; rs.textContent='REVENUE STAMP\n৫০ টাকা'; cert.appendChild(rs);
+  };
+
+  // Save/Load/Print
+  function serialize(){
+    const ids = ['kaziOffice','kaziLicense','regNo','regDate','regDateH','gName','gFather','gMother','gDob','gNid','gRel','gAddr','bName','bFather','bMother','bDob','bNid','bRel','bAddr','mahr','mahrWords','mahrType','place','wali','wit1','wit2','conds','remarks'];
+    const data = {}; ids.forEach(id=> data[id] = $('#'+id).value || '');
+    return { data, html: cert.innerHTML };
+  }
+  function restore(obj){ try{ Object.entries(obj.data||{}).forEach(([k,v])=>{ const el = $('#'+k); if(el) el.value = v; }); cert.innerHTML = obj.html || cert.innerHTML; }catch(e){} }
+
+  $('#save').onclick=()=>{ const blob = new Blob([JSON.stringify(serialize(), null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='marriage_certificate.json'; a.click(); URL.revokeObjectURL(a.href); };
+  
+  // Save as plain text (.txt)
+  $('#saveTxt').onclick=()=>{
+    const txt = exportPlainText();
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'marriage_certificate.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  
+  function exportPlainText(){
+    // Build a clean, print-friendly text snapshot from the current inputs
+    const g = (id)=> (document.getElementById(id)?.value || '').trim();
+    const lines = [];
+    lines.push('Marriage Registration Certificate (Bangladesh Kazi Office)');
+    lines.push('');
+    lines.push('Kazi Office : ' + (g('kaziOffice')||'—'));
+    lines.push('License No. : ' + (g('kaziLicense')||'—'));
+    lines.push('Register No.: ' + (g('regNo')||'—'));
+    lines.push('Date (AD)   : ' + (g('regDate')||'—'));
+    lines.push('Date (Hijri): ' + (g('regDateH')||'—'));
+    lines.push('');
+    lines.push('--- Groom (বর) ---');
+    lines.push('Name     : ' + (g('gName')||'—'));
+    lines.push('Father   : ' + (g('gFather')||'—'));
+    lines.push('Mother   : ' + (g('gMother')||'—'));
+    lines.push('DOB      : ' + (g('gDob')||'—'));
+    lines.push('NID/ID   : ' + (g('gNid')||'—'));
+    lines.push('Religion : ' + (g('gRel')||'—'));
+    lines.push('Address  : ' + (g('gAddr')||'—'));
+    lines.push('');
+    lines.push('--- Bride (কনে) ---');
+    lines.push('Name     : ' + (g('bName')||'—'));
+    lines.push('Father   : ' + (g('bFather')||'—'));
+    lines.push('Mother   : ' + (g('bMother')||'—'));
+    lines.push('DOB      : ' + (g('bDob')||'—'));
+    lines.push('NID/ID   : ' + (g('bNid')||'—'));
+    lines.push('Religion : ' + (g('bRel')||'—'));
+    lines.push('Address  : ' + (g('bAddr')||'—'));
+    lines.push('');
+    lines.push('--- Nikah Details ---');
+    lines.push('Mahr (৳)        : ' + (g('mahr')||'—'));
+    lines.push('Mahr (in words) : ' + (g('mahrWords')||'—'));
+    lines.push('Type            : ' + (g('mahrType')||'—'));
+    lines.push('Place of Nikah  : ' + (g('place')||'—'));
+    lines.push('Wali/Guardian   : ' + (g('wali')||'—'));
+    lines.push('Witness 1       : ' + (g('wit1')||'—'));
+    lines.push('Witness 2       : ' + (g('wit2')||'—'));
+    lines.push('Conditions      : ' + (g('conds')||'—'));
+    lines.push('Remarks         : ' + (g('remarks')||'—').replace(/\n/g,' '));
+    lines.push('');
+    const stampNote = 'Stamps/Photos are graphical on the certificate and are not included in this .txt export.';
+    lines.push(stampNote);
+    lines.push('Generated: ' + new Date().toLocaleString('bn-BD'));
+    return lines.join('\n');
+  }
+
+  $('#load').onclick=()=>{ const inp=$('#file'); inp.onchange=async(e)=>{ const f=e.target.files?.[0]; if(!f) return; const txt=await f.text(); try{ restore(JSON.parse(txt)); }catch{ alert('Invalid JSON'); } }; inp.click(); };
+  $('#print').onclick=()=> window.print();
+
+  // Language toggle — just switches subtitle language markers
+  $('#lang').onchange=(e)=>{ const v=e.target.value; const sub=$('#subtitle'); if(v==='bn'){ sub.innerHTML = `কাজী অফিস: <span id="c_kaziOffice">${$('#kaziOffice').value||'—'}</span> • লাইসেন্স: <span id="c_kaziLicense">${$('#kaziLicense').value||'—'}</span>`; }
+    else if(v==='en'){ sub.innerHTML = `Kazi Office: <span id="c_kaziOffice">${$('#kaziOffice').value||'—'}</span> • License: <span id="c_kaziLicense">${$('#kaziLicense').value||'—'}</span>`; }
+    else { sub.innerHTML = `Kazi Office: <span id="c_kaziOffice">${$('#kaziOffice').value||'—'}</span> • License: <span id="c_kaziLicense">${$('#kaziLicense').value||'—'}</span>`; }
+  };
+
+  // Init minimal demo data
+  (function demo(){ $('#kaziOffice').value='মোহাম্মদপুর কাজী অফিস, ঢাকা'; $('#kaziLicense').value='১২৩৪'; $('#regNo').value='২০২৫/০০১'; apply(); })();
+})();
+</script>
+</body>
+</html>
